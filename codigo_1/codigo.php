@@ -28,9 +28,9 @@ if (isset($_POST['cadastrar'])) {
 }
 
 // EXCLUIR
-if (isset($_GET['excluir'])) {
+if (isset($_POST['excluir'])) {
 
-    $id = $_GET['excluir'];
+    $id = $_POST['id'];
 
     $sql = "DELETE FROM usuarios WHERE id = ?";
     $stmt = $conn->prepare($sql);
@@ -111,7 +111,7 @@ $resultado = $conn->query($sql);
             <tr>
 
                 <td>
-                    <?= $usuario['id'] ?>
+                    <?= htmlspecialchars($usuario['id']) ?>
                 </td>
 
                 <td>
@@ -124,9 +124,29 @@ $resultado = $conn->query($sql);
 
                 <td>
 
-                    <a href="index.php?excluir=<?= $usuario['id'] ?>">
-                        Excluir
-                    </a>
+                    <!-- EDITAR -->
+                    <form method="POST" style="display:inline;">
+
+                        <input type="hidden" name="id" value="<?= htmlspecialchars($usuario['id']) ?>">
+                        <input type="text" name="nome" value="<?= htmlspecialchars($usuario['nome']) ?>" required>
+                        <input type="email" name="email" value="<?= htmlspecialchars($usuario['email']) ?>" required>
+
+                        <button type="submit" name="editar">
+                            Editar
+                        </button>
+
+                    </form>
+
+                    <!-- EXCLUIR -->
+                    <form method="POST" style="display:inline;">
+
+                        <input type="hidden" name="id" value="<?= htmlspecialchars($usuario['id']) ?>">
+
+                        <button type="submit" name="excluir">
+                            Excluir
+                        </button>
+
+                    </form>
 
                 </td>
 
