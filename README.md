@@ -18,7 +18,7 @@ $stmt->bind_param("ssi", $nome, $email, $id)
 $resultado = $conn->query($sql)
 ```
 
-### Falha de Segurança
+### 2 Falhas de Segurança
 - A exibição dos dados cadastrados, como: 
 ```
 <?= $usuario['nome'] ?>
@@ -84,7 +84,29 @@ $stmt->bind_param("ssi", $nome, $email, $id)
 $resultado = $conn->query($sql)
 ```
 
-### Falha de Segurança
+### Funcionalidade que precisa ser analisada e validada
+- Funcionalidade que merece essa análise é o editar
+- O código possui a parte responsável por receber a edição:
+```
+if (isset($_POST['editar'])) {
+
+    $id = $_POST['id'];
+    $nome = $_POST['nome'];
+    $email = $_POST['email'];
+
+    $sql = "UPDATE usuarios SET nome = ?, email = ? WHERE id = ?";
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param("ssi", $nome, $email, $id);
+    $stmt->execute();
+
+    header("Location: index.php");
+    exit;
+}
+```
+Porém, no HTML não existe um formulário ou algum botão para editar os usuários. Por isso é necessário verificar.
+
+### Falhas de Segurança
 - A exibição dos dados cadastrados, como: 
 ```
 <?= $usuario['nome'] ?>
@@ -101,3 +123,28 @@ Deveria estar de forma mais segura, como:
 <?= htmlspecialchars($usuario['email']) ?>
 ```
 
+### Exclusão utilizando o GET
+- O código utiliza:
+```
+<a href="index.php?excluir=<?= $usuario['id'] ?>">
+    Excluir
+</a>
+```
+- O PHP recebe:
+```
+if (isset($_GET['excluir'])) {
+
+    $id = $_GET['excluir'];
+
+    $sql = "DELETE FROM usuarios WHERE id = ?";
+    $stmt = $conn->prepare($sql);
+
+    $stmt->bind_param("i", $id);
+    $stmt->execute();
+
+    header("Location: index.php");
+    exit;
+}
+```
+Significa que uma ação que altera o banco de dados(excluir um usuário nesse caso) é utilizada pela requisição GET. 
+- O mais adequado seria o POST para a exclusão, pois o GET é usado principalmente para consultas e navegação.
